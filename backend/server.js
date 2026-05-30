@@ -185,6 +185,21 @@ app.use(
 app.use(passport.initialize())
 app.use(passport.session())
 
+// Routes
+app.get('/', (req, res) => {
+  res.json({ message: 'Backend server is running!' })
+})
+
+// Import routes
+const wardrobeRoutes = require('./routes/wardrobeRoutes')
+const paymentRoutes = require('./routes/payment')
+app.use('/api/auth', require('./routes/auth'))
+app.use('/api/wardrobe', wardrobeRoutes)
+app.use('/api/wardrobe', require('./routes/wardrobe'))
+app.use('/api/admin', require('./routes/admin'))
+app.use('/api/ar-tryon', require('./routes/arTryOn'))
+app.use('/api/payment', paymentRoutes)
+
 // MongoDB connection
 const startServer = async () => {
   try {
@@ -201,23 +216,3 @@ const startServer = async () => {
   }
 }
 startServer()
-
-// Routes
-app.get('/', (req, res) => {
-  res.json({ message: 'Backend server is running!' })
-})
-
-// Import routes
-const wardrobeRoutes = require('./routes/wardrobeRoutes')
-const paymentRoutes = require('./routes/payment')
-app.use('/api/auth', require('./routes/auth'))
-app.use('/api/wardrobe', wardrobeRoutes)
-app.use('/api/wardrobe', require('./routes/wardrobe'))
-app.use('/api/admin', require('./routes/admin'))
-app.use('/api/ar-tryon', require('./routes/arTryOn'))
-app.use('/api/payment', paymentRoutes)
-
-const PORT = process.env.PORT || 3001
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server running on port ${PORT}`)
-})
