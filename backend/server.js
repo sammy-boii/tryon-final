@@ -132,6 +132,31 @@ app.options('/get_image', (req, res) => {
   res.sendStatus(200);
 });
 
+// Debug endpoint to test texture serving
+app.get('/test_texture', (req, res) => {
+  const fs = require('fs');
+  const texturesDir = path.join(__dirname, 'public/textures');
+  
+  if (!fs.existsSync(texturesDir)) {
+    return res.json({ error: 'Textures directory does not exist' });
+  }
+  
+  const files = fs.readdirSync(texturesDir)
+    .filter(file => file.startsWith('texture-') && file.endsWith('.png'));
+  
+  res.json({
+    texturesDir,
+    filesFound: files.length,
+    files: files.map(f => ({
+      name: f,
+      size: fs.statSync(path.join(texturesDir, f)).size,
+      modified: fs.statSync(path.join(texturesDir, f)).mtime
+    })),
+    latestTexture: files.length > 0 ? files[0] : null,
+    getImageUrl: '/get_image'
+  });
+});
+
 // Session configuration
 app.use(session({
   secret: process.env.SESSION_SECRET,
