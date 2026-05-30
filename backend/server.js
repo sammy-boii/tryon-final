@@ -186,10 +186,21 @@ app.use(passport.initialize())
 app.use(passport.session())
 
 // MongoDB connection
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => console.log('Connected to MongoDB'))
-  .catch((error) => console.error('MongoDB connection error:', error))
+const startServer = async () => {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI)
+    console.log('Connected to MongoDB')
+
+    const PORT = process.env.PORT || 3001
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(` Server running on port ${PORT}`)
+    })
+  } catch (error) {
+    console.error('Database connection failed:', error)
+    process.exit(1) // Exit process if database is unavailable
+  }
+}
+startServer()
 
 // Routes
 app.get('/', (req, res) => {
